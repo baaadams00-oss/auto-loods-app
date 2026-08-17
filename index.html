@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14171c">
+<title>Auto's &amp; Onderdelen — Loods</title>
+<style>
+  :root{
+    --bg:#14171c; --panel:#1c2027; --panel2:#22272f; --line:#2c333d;
+    --ink:#e8ebef; --muted:#8b96a5; --amber:#f5a623; --amber-dim:#3a2f16; --amber-line:#4a3c1a;
+    --green:#3ecf8e; --red:#f0616d; --blue:#5aa9e6;
+    --mono:'SFMono-Regular',ui-monospace,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+  a{color:var(--blue)}
+  header{position:sticky;top:0;z-index:20;background:linear-gradient(180deg,#1b1f26,#171b21);
+    border-bottom:1px solid var(--line);padding:12px 16px;display:flex;align-items:center;gap:12px}
+  .logo{width:32px;height:32px;border-radius:8px;background:var(--amber);display:grid;place-items:center;
+    color:#1a1205;font-weight:800;font-size:17px;box-shadow:0 0 0 4px var(--amber-dim);flex:0 0 auto}
+  header h1{font-size:16px;margin:0;flex:1;letter-spacing:.3px}
+  .cdot{width:9px;height:9px;border-radius:50%;background:var(--muted);flex:0 0 auto}
+  .cdot.ok{background:var(--green)} .cdot.err{background:var(--red)}
+  .ibtn{background:transparent;border:0;color:var(--muted);font-size:17px;cursor:pointer;padding:4px 6px}
+  .searchbar{position:sticky;top:57px;z-index:19;background:var(--panel);border-bottom:1px solid var(--line);padding:9px 14px}
+  .search{display:flex;align-items:center;gap:8px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+  .search input{flex:1;background:transparent;border:0;color:var(--ink);font-size:15px;outline:none}
+  .search span{color:var(--muted)}
+  .search .clr{cursor:pointer;color:var(--muted);display:none}
+  nav{display:flex;gap:4px;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--line);
+    position:sticky;top:114px;z-index:19;overflow-x:auto}
+  nav button{flex:0 0 auto;background:transparent;border:1px solid transparent;color:var(--muted);
+    padding:9px 15px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+  nav button.on{background:var(--amber-dim);color:var(--amber);border-color:var(--amber-line)}
+  main{max-width:860px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+  #msg{padding:26px 16px;color:var(--muted);text-align:center}
+  .foot{max-width:860px;margin:0 auto;padding:6px 16px 90px;color:var(--muted);font-size:12px;text-align:center}
+
+  input,select,textarea{font:inherit;background:var(--panel2);color:var(--ink);border:1px solid var(--line);
+    border-radius:8px;padding:9px 10px;outline:none}
+  input:focus,select:focus,textarea:focus{border-color:var(--amber-line)}
+  .btn{font:inherit;cursor:pointer;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--ink);padding:9px 12px;font-weight:600}
+  .btn:hover{filter:brightness(1.15)}
+  .btn.primary{background:var(--amber);color:#1a1205;border-color:var(--amber)}
+  .btn.sm{padding:6px 10px;font-size:13px}
+  .btn.danger{color:var(--red)}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+  .sec-label{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:2px 0 8px}
+  .pill{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;letter-spacing:.4px}
+  .pill.rijdt{background:#123626;color:var(--green)} .pill.project{background:var(--amber-dim);color:var(--amber)} .pill.donor{background:#3a1c20;color:#e8b7bd}
+
+  /* AUTO'S */
+  .car-head{display:flex;gap:12px;align-items:flex-start}
+  .car-head h2{margin:0 0 4px;font-size:16px}
+  .specs{color:var(--muted);font-size:13px;line-height:1.5;word-break:break-word}
+  ul.taken{list-style:none;margin:10px 0 10px;padding:0;display:flex;flex-direction:column;gap:6px}
+  li.taak{display:flex;align-items:center;gap:10px;background:var(--panel2);border-radius:8px;padding:8px 10px}
+  li.taak .txt{flex:1;font-size:14px;word-break:break-word}
+  li.taak.klaar .txt{text-decoration:line-through;color:var(--muted)}
+  .chip{font-size:11px;font-weight:600;padding:3px 8px;border-radius:999px;border:none;cursor:pointer}
+  .chip.open{background:rgba(148,163,184,.2);color:#cbd5e1} .chip.bezig{background:rgba(90,169,230,.18);color:var(--blue)} .chip.klaar{background:rgba(62,207,142,.18);color:var(--green)}
+  .cat{font-size:10px;text-transform:uppercase;letter-spacing:.04em;color:var(--amber);flex:0 0 auto}
+  .add-row{display:flex;gap:8px;flex-wrap:wrap}
+  .add-row input{flex:1;min-width:150px}
+  .count{font-size:12px;color:var(--muted);margin-left:6px}
+  .empty{color:var(--muted);font-size:13px;font-style:italic}
+
+  /* ONDERDELEN */
+  .toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .toolbar .n{font-size:12px;color:var(--muted)}
+  .part{display:flex;gap:12px;align-items:center;cursor:pointer}
+  .pthumb{width:48px;height:48px;border-radius:9px;flex:0 0 auto;display:grid;place-items:center;font-size:22px;
+    background:var(--panel2);border:1px solid var(--line);overflow:hidden}
+  .pthumb img{width:100%;height:100%;object-fit:cover}
+  .sn{font-family:var(--mono);font-size:13px;color:var(--amber);background:var(--amber-dim);border:1px solid var(--amber-line);
+    border-radius:7px;padding:5px 9px;font-weight:600;flex:0 0 auto}
+  .part .body{flex:1;min-width:0}
+  .part h4{margin:0;font-size:15px}
+  .part .meta{color:var(--muted);font-size:12.5px;margin-top:3px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+  .oem{font-family:var(--mono);color:var(--blue)}
+  .krat-badge{font-family:var(--mono);color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:2px 7px;font-size:12px}
+  .photos{font-size:11px;color:var(--amber);background:var(--amber-dim);border:1px solid var(--amber-line);border-radius:6px;padding:1px 6px}
+  .stat{margin-left:auto;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;flex:0 0 auto}
+  .stat.voorraad{background:#123626;color:var(--green)} .stat.nodig{background:#3a1c20;color:#e8b7bd} .stat.gemonteerd{background:#1b2b3a;color:var(--blue)}
+  .expand{border-top:1px dashed var(--line);margin-top:12px;padding-top:12px;display:flex;flex-direction:column;gap:10px}
+  .fotos{display:flex;gap:8px;flex-wrap:wrap}
+  .fotos img{width:74px;height:74px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+  .frow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .frow label{font-size:12px;color:var(--muted)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .grid2 .full{grid-column:1/-1}
+  @media(max-width:520px){.grid2{grid-template-columns:1fr}}
+
+  /* KRATTEN */
+  .kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+  .krat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center;cursor:pointer}
+  .krat.hl{border-color:var(--amber);box-shadow:0 0 0 2px var(--amber-dim)}
+  .krat .qr{width:60px;height:60px;margin:2px auto 8px;border-radius:8px;
+    background:conic-gradient(from 0deg,#0000 90deg,#000 0) 0 0/15px 15px,#fff;border:4px solid #fff}
+  .krat .k{font-family:var(--mono);font-size:18px;font-weight:700;color:var(--amber)}
+  .krat .n{font-size:12px;color:var(--muted);margin-top:3px;min-height:15px}
+  .krat .cnt{margin-top:8px;font-size:12px;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:3px 10px;display:inline-block}
+  .kdetail{margin-top:8px}
+  .klist{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px;text-align:left}
+  .klist li{display:flex;gap:8px;align-items:center;background:var(--panel2);border-radius:8px;padding:7px 9px;font-size:13px}
+
+  /* FAB */
+  .fab{position:fixed;right:18px;bottom:18px;width:56px;height:56px;border-radius:50%;background:var(--amber);
+    color:#1a1205;border:0;font-size:24px;cursor:pointer;box-shadow:0 8px 24px #0009;display:grid;place-items:center;z-index:15}
+
+  /* MODAL */
+  .ov{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:40;padding:18px}
+  .ov.on{display:flex}
+  .modal{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;max-width:420px;width:100%;max-height:90vh;overflow:auto}
+  .modal h3{margin:0 0 12px;font-size:16px}
+  .modal .row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+  .modal .row>*{flex:1;min-width:0}
+  .snpreview{font-family:var(--mono);color:var(--amber);background:var(--amber-dim);border:1px solid var(--amber-line);border-radius:8px;padding:8px 10px;text-align:center;font-weight:700}
+  .qrbox{display:flex;flex-direction:column;align-items:center;gap:10px}
+  .qrbox .qrimg{background:#fff;padding:12px;border-radius:10px}
+  .muted{color:var(--muted);font-size:12.5px}
+  @media print{ body>*{display:none!important} .ov.on{display:flex!important;position:static;background:#fff}
+    .ov.on .modal{box-shadow:none;border:0} .qp-hide{display:none!important} .qrbox,.qrbox *{color:#000} }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">L</div>
+  <h1>Auto's &amp; Onderdelen</h1>
+  <span id="conn" class="cdot" title="verbinding"></span>
+  <button class="ibtn" id="refresh" title="Vernieuwen">⟳</button>
+</header>
+
+<div class="searchbar">
+  <div class="search">
+    <span>🔍</span>
+    <input id="q" placeholder="Zoek alles — serienummer, naam, OEM, krat…">
+    <span class="clr" id="qclr">✕</span>
+  </div>
+</div>
+
+<nav id="tabs">
+  <button class="on" data-tab="autos">Auto's</button>
+  <button data-tab="onderdelen">Onderdelen</button>
+  <button data-tab="kratten">Kratten</button>
+</nav>
+
+<main id="app"><div id="msg">Laden…</div></main>
+<div class="foot" id="foot"></div>
+<button class="fab" id="fab" title="Onderdeel toevoegen met foto">📷</button>
+
+<!-- Onderdeel toevoegen -->
+<div class="ov" id="ovOnd">
+  <div class="modal">
+    <h3>Onderdeel toevoegen</h3>
+    <div class="snpreview" id="snPrev">—</div>
+    <div class="muted" style="margin:6px 0 12px">Serienummer wordt automatisch opgebouwd uit model + systeem.</div>
+    <div class="row">
+      <select id="oModel"></select>
+      <select id="oSys"></select>
+    </div>
+    <div class="row"><input id="oNaam" placeholder="Naam / omschrijving (bv. remklauw links voor)"></div>
+    <div class="row">
+      <input id="oOem" placeholder="OEM-nummer (op onderdeel)">
+      <input id="oAantal" type="number" min="1" value="1" title="aantal">
+    </div>
+    <div class="row">
+      <select id="oCond"></select>
+      <select id="oStatus"></select>
+    </div>
+    <div class="row"><select id="oKrat"></select></div>
+    <div class="row">
+      <input id="oFoto" type="file" accept="image/*" capture="environment" style="display:none">
+      <button class="btn" id="oFotoBtn" style="flex:1">📷 Foto maken / kiezen</button>
+      <span id="oFotoName" class="muted" style="align-self:center"></span>
+    </div>
+    <div class="row" style="margin-top:4px">
+      <button class="btn" id="oCancel">Annuleren</button>
+      <button class="btn primary" id="oSave">Opslaan</button>
+    </div>
+    <div class="muted" id="oErr" style="color:var(--red)"></div>
+  </div>
+</div>
+
+<!-- QR -->
+<div class="ov" id="ovQr">
+  <div class="modal">
+    <div class="qrbox">
+      <h3 id="qrTitle">Krat</h3>
+      <div class="qrimg" id="qrImg"></div>
+      <div class="muted" id="qrSub"></div>
+      <div class="row qp-hide" style="width:100%">
+        <button class="btn" id="qrClose">Sluiten</button>
+        <button class="btn primary" id="qrPrint">Printen</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const SUPABASE_URL = 'https://pwgteejeujmpabpkklsq.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB3Z3RlZWpldWptcGFicGtrbHNxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY5NjgzODEsImV4cCI6MjEwMjU0NDM4MX0.HR64_-StegMei1IyywcAqji6dMwRbvQmSz3bZQ5-yJk';
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const app  = document.getElementById('app');
+const conn = document.getElementById('conn');
+const foot = document.getElementById('foot');
+const qEl  = document.getElementById('q');
+
+const MODELLEN = [['LEB','LeBaron'],['DAY','Daytona'],['GEN','Generiek / beide']];
+const SYSTEMEN = [['REM','Remsysteem'],['ONT','Ontsteking'],['MOT','Motor'],['BRA','Brandstof'],
+  ['KOE','Koeling'],['ELE','Elektrisch'],['LAA','Laadsysteem'],['TRA','Transmissie'],
+  ['STU','Stuur/ophanging'],['VER','Verlichting'],['UIT','Uitlaat'],['AIR','Airco/verwarming'],
+  ['INT','Interieur'],['CAR','Carrosserie'],['OVR','Overig']];
+const SYS_LABEL = Object.fromEntries(SYSTEMEN);
+const CONDITIES = ['nieuw','gebruikt','gereviseerd','defect'];
+const OND_STATUS = ['voorraad','gemonteerd','nodig'];
+const STATUSES = ['rijdt','project','donor'];
+const CATS = {todo:'to-do', uitzoeken:'uitzoeken', onderdeel:'onderdeel'};
+const NEXT = {open:'bezig', bezig:'klaar', klaar:'open'};
+const esc = s => String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+let autos=[], taken=[], kratten=[], onderdelen=[];
+let tab='autos', search='', expOnd=null, expKrat=null;
+
+// deep-link ?krat=K001
+const params = new URLSearchParams(location.search);
+const kratParam = params.get('krat');
+if(kratParam){ tab='kratten'; }
+
+async function load(){
+  try{
+    const [a,t,k,o] = await Promise.all([
+      db.from('autos').select('*').order('volgorde'),
+      db.from('taken').select('*').order('created_at'),
+      db.from('kratten').select('*').order('label'),
+      db.from('onderdelen').select('*').order('serienummer')
+    ]);
+    for(const r of [a,t,k,o]) if(r.error) throw r.error;
+    autos=a.data; taken=t.data; kratten=k.data; onderdelen=o.data;
+    conn.className='cdot ok';
+    if(kratParam){ const kk=kratten.find(x=>x.label===kratParam); if(kk) expKrat=kk.id; }
+    render();
+    foot.textContent='Gesynchroniseerd · '+new Date().toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});
+  }catch(e){
+    conn.className='cdot err';
+    app.innerHTML='<div id="msg">Kan niet verbinden met de database.<br><small>'+esc(e.message||e)+'</small><br><br>Draai je de schema-SQL (Fase 2 + fotos) al in Supabase? Klik daarna op ⟳.</div>';
+    console.error(e);
+  }
+}
+
+function kratLabel(id){ const k=kratten.find(x=>x.id===id); return k?k.label:null; }
+function ondInKrat(id){ return onderdelen.filter(o=>o.krat_id===id); }
+function nextVolg(m,s){ const r=onderdelen.filter(o=>o.model_code===m&&o.systeem_code===s); return r.length?Math.max(...r.map(o=>o.volgnummer))+1:1; }
+function nextKrat(){ const n=kratten.map(k=>parseInt(String(k.label||'').replace(/\D/g,''))||0); return 'K'+String((n.length?Math.max(...n):0)+1).padStart(3,'0'); }
+
+function render(){
+  if(search.trim()) return renderSearch();
+  if(tab==='autos') return renderAutos();
+  if(tab==='onderdelen') return renderOnderdelen();
+  if(tab==='kratten') return renderKratten();
+}
+
+/* ---------- AUTO'S ---------- */
+function renderAutos(){
+  if(!autos.length){ app.innerHTML='<div id="msg">De autolijst is nog leeg.</div>'; return; }
+  app.innerHTML='';
+  autos.forEach(car=>{
+    const mine=taken.filter(t=>t.auto_id===car.id);
+    const open=mine.filter(t=>t.status!=='klaar').length;
+    const specs=[car.model,car.bouwjaar,car.uitvoering,car.motor&&('motor '+car.motor),car.transmissie,car.kleur,car.kenteken,car.vin&&('VIN '+car.vin)].filter(Boolean).map(esc).join(' · ');
+    const el=document.createElement('section'); el.className='card';
+    el.innerHTML=`
+      <div class="car-head">
+        <div style="flex:1;min-width:0"><h2>${esc(car.naam)} <span class="pill ${car.status}">${esc(car.status)}</span></h2><div class="specs">${specs}</div></div>
+        <select data-status="${car.id}">${STATUSES.map(s=>`<option value="${s}"${s===car.status?' selected':''}>${s}</option>`).join('')}</select>
+      </div>
+      ${car.notities?`<div class="sec-label" style="margin-top:12px">Notitie</div><div class="specs">${esc(car.notities)}</div>`:''}
+      <div class="sec-label" style="margin-top:12px">To-do <span class="count">${open} open</span></div>
+      <ul class="taken">
+        ${mine.length?mine.map(t=>`<li class="taak ${t.status==='klaar'?'klaar':''}">
+          <button class="chip ${t.status}" data-toggle="${t.id}">${t.status}</button>
+          <span class="cat">${CATS[t.categorie]||''}</span>
+          <span class="txt">${esc(t.omschrijving)}</span>
+          <button class="ibtn" data-del="${t.id}" title="Verwijderen">✕</button></li>`).join(''):'<li class="empty">Nog geen taken.</li>'}
+      </ul>
+      <div class="add-row">
+        <input type="text" placeholder="Nieuwe taak…" data-input="${car.id}">
+        <select data-cat="${car.id}"><option value="todo">to-do</option><option value="uitzoeken">uitzoeken</option><option value="onderdeel">onderdeel</option></select>
+        <button class="btn primary" data-add="${car.id}">Toevoegen</button>
+      </div>`;
+    app.appendChild(el);
+  });
+  app.querySelectorAll('[data-status]').forEach(s=>s.onchange=async()=>{await db.from('autos').update({status:s.value}).eq('id',s.dataset.status);load();});
+  app.querySelectorAll('[data-toggle]').forEach(b=>b.onclick=async()=>{const t=taken.find(x=>x.id===b.dataset.toggle);await db.from('taken').update({status:NEXT[t.status]}).eq('id',t.id);load();});
+  app.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{await db.from('taken').delete().eq('id',b.dataset.del);load();});
+  app.querySelectorAll('[data-add]').forEach(b=>{const id=b.dataset.add;const inp=app.querySelector(`[data-input="${id}"]`);const cat=app.querySelector(`[data-cat="${id}"]`);
+    const add=async()=>{const v=inp.value.trim();if(!v)return;inp.value='';await db.from('taken').insert({auto_id:id,omschrijving:v,categorie:cat.value});load();};
+    b.onclick=add; inp.onkeydown=e=>{if(e.key==='Enter')add();};});
+}
+
+/* ---------- ONDERDELEN ---------- */
+function partCard(o){
+  const thumb=(o.foto_urls&&o.foto_urls.length)?`<img src="${esc(o.foto_urls[0])}" alt="">`:'🔩';
+  const kb=o.krat_id?`<span class="krat-badge">📦 ${esc(kratLabel(o.krat_id)||'?')}</span>`:'';
+  const oem=o.oem_nummer?`<span>OEM <span class="oem">${esc(o.oem_nummer)}</span></span>`:'';
+  const ph=(o.foto_urls&&o.foto_urls.length)?`<span class="photos">📷 ${o.foto_urls.length}</span>`:'';
+  const cond=o.conditie?`<span>${esc(o.conditie)}</span>`:'';
+  let html=`<div class="part" data-exp="${o.id}">
+    <div class="pthumb">${thumb}</div>
+    <div class="sn">${esc(o.serienummer)}</div>
+    <div class="body"><h4>${esc(o.naam)}</h4>
+      <div class="meta">${oem}${cond}<span>${o.aantal||1}×</span>${kb}${ph}<span class="muted">${esc(SYS_LABEL[o.systeem_code]||o.systeem_code)}</span></div></div>
+    <span class="stat ${o.status}">${esc(o.status)}</span></div>`;
+  if(expOnd===o.id){
+    const fotos=(o.foto_urls||[]).map((u,i)=>`<div style="position:relative"><img src="${esc(u)}"><button class="ibtn" data-delfoto="${o.id}|${i}" title="Foto weg" style="position:absolute;top:0;right:0;background:#000a;border-radius:0 8px 0 8px">✕</button></div>`).join('')||'<span class="muted">Nog geen foto\'s.</span>';
+    html+=`<div class="expand">
+      <div><div class="sec-label">Foto's</div><div class="fotos">${fotos}</div></div>
+      <div class="frow">
+        <input type="file" accept="image/*" capture="environment" data-addfoto="${o.id}" style="display:none">
+        <button class="btn sm" data-addfotobtn="${o.id}">📷 Foto toevoegen</button>
+      </div>
+      <div class="grid2">
+        <div><label class="sec-label">Status</label><select data-ostatus="${o.id}">${OND_STATUS.map(s=>`<option${s===o.status?' selected':''}>${s}</option>`).join('')}</select></div>
+        <div><label class="sec-label">Conditie</label><select data-ocond="${o.id}"><option value="">—</option>${CONDITIES.map(s=>`<option${s===o.conditie?' selected':''}>${s}</option>`).join('')}</select></div>
+        <div><label class="sec-label">Krat</label><select data-okrat="${o.id}"><option value="">— geen —</option>${kratten.map(k=>`<option value="${k.id}"${k.id===o.krat_id?' selected':''}>${esc(k.label)}</option>`).join('')}</select></div>
+        <div><label class="sec-label">Aantal</label><input type="number" min="1" value="${o.aantal||1}" data-oaantal="${o.id}"></div>
+        <div class="full"><label class="sec-label">Notities</label><textarea data-onotes="${o.id}" rows="2">${esc(o.notities||'')}</textarea></div>
+      </div>
+      <div class="frow" style="justify-content:space-between">
+        <button class="btn danger sm" data-odel="${o.id}">Verwijderen</button>
+        <span class="muted">OEM: ${esc(o.oem_nummer||'—')}</span>
+      </div></div>`;
+  }
+  return `<section class="card">${html}</section>`;
+}
+
+function renderOnderdelen(){
+  const n=onderdelen.length;
+  app.innerHTML=`
+    <div class="toolbar">
+      <button class="btn primary" id="addOnd">＋ Onderdeel toevoegen</button>
+      <span class="n">${n} onderdeel${n===1?'':'en'}</span>
+    </div>
+    ${n?onderdelen.map(partCard).join(''):'<div class="card empty">Nog geen onderdelen. Voeg er een toe met de knop hierboven of de camera rechtsonder.</div>'}`;
+  document.getElementById('addOnd').onclick=openOnd;
+  wireOnd();
+}
+
+function wireOnd(){
+  app.querySelectorAll('[data-exp]').forEach(p=>p.onclick=e=>{
+    if(e.target.closest('button,select,input,textarea,a')) return;
+    expOnd = expOnd===p.dataset.exp?null:p.dataset.exp; render();
+  });
+  app.querySelectorAll('[data-ostatus]').forEach(s=>s.onchange=async()=>{await db.from('onderdelen').update({status:s.value}).eq('id',s.dataset.ostatus);load();});
+  app.querySelectorAll('[data-ocond]').forEach(s=>s.onchange=async()=>{await db.from('onderdelen').update({conditie:s.value||null}).eq('id',s.dataset.ocond);load();});
+  app.querySelectorAll('[data-okrat]').forEach(s=>s.onchange=async()=>{await db.from('onderdelen').update({krat_id:s.value||null}).eq('id',s.dataset.okrat);load();});
+  app.querySelectorAll('[data-oaantal]').forEach(i=>i.onchange=async()=>{await db.from('onderdelen').update({aantal:parseInt(i.value)||1}).eq('id',i.dataset.oaantal);load();});
+  app.querySelectorAll('[data-onotes]').forEach(t=>t.onchange=async()=>{await db.from('onderdelen').update({notities:t.value||null}).eq('id',t.dataset.onotes);});
+  app.querySelectorAll('[data-odel]').forEach(b=>b.onclick=async()=>{if(!confirm('Onderdeel verwijderen?'))return;await db.from('onderdelen').delete().eq('id',b.dataset.odel);expOnd=null;load();});
+  app.querySelectorAll('[data-addfotobtn]').forEach(b=>b.onclick=()=>app.querySelector(`[data-addfoto="${b.dataset.addfotobtn}"]`).click());
+  app.querySelectorAll('[data-addfoto]').forEach(inp=>inp.onchange=async()=>{
+    const f=inp.files[0]; if(!f) return;
+    const o=onderdelen.find(x=>x.id===inp.dataset.addfoto);
+    const url=await uploadFoto(f,o.serienummer); if(!url){alert('Upload mislukt. Is de fotos-bucket aangemaakt (Fase 2b SQL)?');return;}
+    const arr=(o.foto_urls||[]).concat(url);
+    await db.from('onderdelen').update({foto_urls:arr}).eq('id',o.id); load();
+  });
+  app.querySelectorAll('[data-delfoto]').forEach(b=>b.onclick=async()=>{
+    const [id,i]=b.dataset.delfoto.split('|'); const o=onderdelen.find(x=>x.id===id);
+    const arr=(o.foto_urls||[]).slice(); arr.splice(parseInt(i),1);
+    await db.from('onderdelen').update({foto_urls:arr}).eq('id',id); load();
+  });
+}
+
+async function uploadFoto(file,serienummer){
+  try{
+    const ext=(file.name.split('.').pop()||'jpg').toLowerCase();
+    const path=`onderdelen/${serienummer||'los'}/${Date.now()}.${ext}`;
+    const up=await db.storage.from('fotos').upload(path,file,{upsert:false,contentType:file.type||'image/jpeg'});
+    if(up.error) throw up.error;
+    return db.storage.from('fotos').getPublicUrl(path).data.publicUrl;
+  }catch(e){ console.error(e); return null; }
+}
+
+/* Onderdeel-toevoegen modal */
+const ovOnd=document.getElementById('ovOnd');
+let pendingFoto=null;
+function fillSel(id,arr,val){document.getElementById(id).innerHTML=arr.map(x=>{const[v,l]=Array.isArray(x)?x:[x,x];return `<option value="${v}"${v===val?' selected':''}>${l}</option>`;}).join('');}
+function updSnPrev(){const m=document.getElementById('oModel').value,s=document.getElementById('oSys').value;document.getElementById('snPrev').textContent=`${m}-${s}-${String(nextVolg(m,s)).padStart(3,'0')}`;}
+function openOnd(){
+  fillSel('oModel',MODELLEN,'GEN'); fillSel('oSys',SYSTEMEN,'MOT');
+  fillSel('oCond',[['','conditie…'],...CONDITIES.map(c=>[c,c])],'gebruikt');
+  fillSel('oStatus',OND_STATUS,'voorraad');
+  document.getElementById('oKrat').innerHTML='<option value="">— geen krat —</option>'+kratten.map(k=>`<option value="${k.id}">${esc(k.label)}${k.locatie?' · '+esc(k.locatie):''}</option>`).join('');
+  document.getElementById('oNaam').value=''; document.getElementById('oOem').value='';
+  document.getElementById('oAantal').value=1; document.getElementById('oErr').textContent='';
+  document.getElementById('oFotoName').textContent=''; pendingFoto=null;
+  updSnPrev(); ovOnd.classList.add('on');
+}
+document.getElementById('oModel').onchange=updSnPrev;
+document.getElementById('oSys').onchange=updSnPrev;
+document.getElementById('oFotoBtn').onclick=()=>document.getElementById('oFoto').click();
+document.getElementById('oFoto').onchange=e=>{pendingFoto=e.target.files[0]||null;document.getElementById('oFotoName').textContent=pendingFoto?'✓ foto gekozen':'';};
+document.getElementById('oCancel').onclick=()=>ovOnd.classList.remove('on');
+ovOnd.onclick=e=>{if(e.target===ovOnd)ovOnd.classList.remove('on');};
+document.getElementById('oSave').onclick=async()=>{
+  const naam=document.getElementById('oNaam').value.trim();
+  const err=document.getElementById('oErr');
+  if(!naam){err.textContent='Vul een naam in.';return;}
+  const m=document.getElementById('oModel').value, s=document.getElementById('oSys').value;
+  const vol=nextVolg(m,s); const sn=`${m}-${s}-${String(vol).padStart(3,'0')}`;
+  const rec={serienummer:sn,model_code:m,systeem_code:s,volgnummer:vol,naam,
+    oem_nummer:document.getElementById('oOem').value.trim()||null,
+    aantal:parseInt(document.getElementById('oAantal').value)||1,
+    conditie:document.getElementById('oCond').value||null,
+    status:document.getElementById('oStatus').value,
+    krat_id:document.getElementById('oKrat').value||null, foto_urls:[]};
+  err.textContent='Opslaan…';
+  if(pendingFoto){const u=await uploadFoto(pendingFoto,sn); if(u) rec.foto_urls=[u];}
+  const ins=await db.from('onderdelen').insert(rec);
+  if(ins.error){err.textContent='Fout: '+ins.error.message;return;}
+  ovOnd.classList.remove('on'); tab='onderdelen'; setTab(); load();
+};
+
+/* ---------- KRATTEN ---------- */
+function renderKratten(){
+  const n=kratten.length;
+  app.innerHTML=`
+    <div class="toolbar">
+      <div class="add-row" style="flex:1">
+        <input id="kLoc" placeholder="Locatie (bv. stelling A, plank 2) — optioneel">
+        <button class="btn primary" id="addKrat">＋ Nieuwe krat</button>
+      </div>
+    </div>
+    <div class="muted">Volgende krat wordt <b>${nextKrat()}</b>.</div>
+    ${n?`<div class="kgrid">${kratten.map(kratCard).join('')}</div>`:'<div class="card empty">Nog geen kratten.</div>'}`;
+  document.getElementById('addKrat').onclick=async()=>{
+    const loc=document.getElementById('kLoc').value.trim();
+    const ins=await db.from('kratten').insert({label:nextKrat(),locatie:loc||null});
+    if(ins.error){alert('Fout: '+ins.error.message);return;} load();
+  };
+  wireKrat();
+}
+function kratCard(k){
+  const parts=ondInKrat(k.id);
+  let html=`<div class="krat ${expKrat===k.id?'hl':''}" data-kexp="${k.id}">
+    <div class="qr"></div>
+    <div class="k">${esc(k.label)}</div>
+    <div class="n">${esc(k.locatie||'geen locatie')}</div>
+    <div class="cnt">${parts.length} onderdeel${parts.length===1?'':'en'}</div>`;
+  if(expKrat===k.id){
+    html+=`<div class="kdetail">
+      <ul class="klist">${parts.length?parts.map(o=>`<li><span class="sn" style="padding:2px 6px;font-size:11px">${esc(o.serienummer)}</span> <span style="flex:1">${esc(o.naam)}</span></li>`).join(''):'<li class="empty">Leeg</li>'}</ul>
+      <div class="frow" style="justify-content:center;margin-top:10px">
+        <button class="btn sm" data-kqr="${k.id}">🔳 QR</button>
+        <button class="btn sm" data-kedit="${k.id}">✎ Locatie</button>
+        <button class="btn danger sm" data-kdel="${k.id}">Verwijderen</button>
+      </div></div>`;
+  }
+  html+='</div>';
+  return html;
+}
+function wireKrat(){
+  app.querySelectorAll('[data-kexp]').forEach(c=>c.onclick=e=>{
+    if(e.target.closest('button')) return;
+    expKrat=expKrat===c.dataset.kexp?null:c.dataset.kexp; render();
+  });
+  app.querySelectorAll('[data-kdel]').forEach(b=>b.onclick=async()=>{
+    const k=kratten.find(x=>x.id===b.dataset.kdel);
+    if(ondInKrat(k.id).length){alert('Deze krat bevat nog onderdelen. Haal ze er eerst uit.');return;}
+    if(!confirm('Krat '+k.label+' verwijderen?'))return;
+    await db.from('kratten').delete().eq('id',k.id); expKrat=null; load();
+  });
+  app.querySelectorAll('[data-kedit]').forEach(b=>b.onclick=async()=>{
+    const k=kratten.find(x=>x.id===b.dataset.kedit);
+    const v=prompt('Locatie voor '+k.label+':',k.locatie||''); if(v===null)return;
+    await db.from('kratten').update({locatie:v.trim()||null}).eq('id',k.id); load();
+  });
+  app.querySelectorAll('[data-kqr]').forEach(b=>b.onclick=()=>showQr(kratten.find(x=>x.id===b.dataset.kqr)));
+}
+
+/* QR */
+const ovQr=document.getElementById('ovQr');
+function showQr(k){
+  const url=`${location.origin}${location.pathname}?krat=${encodeURIComponent(k.label)}`;
+  document.getElementById('qrTitle').textContent=k.label;
+  document.getElementById('qrSub').textContent=k.locatie||'';
+  const box=document.getElementById('qrImg'); box.innerHTML='';
+  new QRCode(box,{text:url,width:200,height:200,correctLevel:QRCode.CorrectLevel.M});
+  ovQr.classList.add('on');
+}
+document.getElementById('qrClose').onclick=()=>ovQr.classList.remove('on');
+document.getElementById('qrPrint').onclick=()=>window.print();
+ovQr.onclick=e=>{if(e.target===ovQr)ovQr.classList.remove('on');};
+
+/* ---------- ZOEKEN (over alles) ---------- */
+function renderSearch(){
+  const s=search.trim().toLowerCase();
+  const mo=onderdelen.filter(o=>[o.serienummer,o.naam,o.oem_nummer,SYS_LABEL[o.systeem_code],kratLabel(o.krat_id)].some(v=>String(v||'').toLowerCase().includes(s)));
+  const mk=kratten.filter(k=>[k.label,k.locatie].some(v=>String(v||'').toLowerCase().includes(s)));
+  const ma=autos.filter(a=>[a.naam,a.model,a.bouwjaar,a.uitvoering,a.motor,a.kenteken].some(v=>String(v||'').toLowerCase().includes(s)));
+  const mt=taken.filter(t=>String(t.omschrijving||'').toLowerCase().includes(s));
+  let h='';
+  if(mo.length){h+=`<div class="sec-label">Onderdelen (${mo.length})</div>${mo.map(partCard).join('')}`;}
+  if(mk.length){h+=`<div class="sec-label" style="margin-top:8px">Kratten (${mk.length})</div><div class="kgrid">${mk.map(kratCard).join('')}</div>`;}
+  if(ma.length){h+=`<div class="sec-label" style="margin-top:8px">Auto's (${ma.length})</div>${ma.map(a=>`<div class="card"><b>${esc(a.naam)}</b> <span class="pill ${a.status}">${esc(a.status)}</span></div>`).join('')}`;}
+  if(mt.length){h+=`<div class="sec-label" style="margin-top:8px">Taken (${mt.length})</div>${mt.map(t=>{const car=autos.find(a=>a.id===t.auto_id);return `<div class="card"><span class="cat">${CATS[t.categorie]||''}</span> ${esc(t.omschrijving)} <span class="muted">— ${esc(car?car.naam:'')}</span></div>`;}).join('')}`;}
+  app.innerHTML=h||'<div id="msg">Niets gevonden voor "'+esc(search)+'".</div>';
+  wireOnd(); wireKrat();
+}
+
+/* ---------- NAV / SEARCH ---------- */
+function setTab(){
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+  render();
+}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab; expOnd=null; if(tab!=='kratten')expKrat=null; setTab();});
+qEl.oninput=()=>{search=qEl.value; document.getElementById('qclr').style.display=search?'block':'none'; render();};
+document.getElementById('qclr').onclick=()=>{search='';qEl.value='';document.getElementById('qclr').style.display='none';render();};
+document.getElementById('fab').onclick=openOnd;
+document.getElementById('refresh').onclick=load;
+
+setTab();
+load();
+</script>
+</body>
+</html>
