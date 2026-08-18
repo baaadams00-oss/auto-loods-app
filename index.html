@@ -15,7 +15,7 @@
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
-  a{color:var(--blue)}
+  a{color:var(--blue);word-break:break-word}
   header{position:sticky;top:0;z-index:20;background:linear-gradient(180deg,#1b1f26,#171b21);
     border-bottom:1px solid var(--line);padding:12px 16px;display:flex;align-items:center;gap:12px}
   .logo{width:32px;height:32px;border-radius:8px;background:var(--amber);display:grid;place-items:center;
@@ -63,13 +63,15 @@
   .chip{font-size:11px;font-weight:600;padding:3px 8px;border-radius:999px;border:none;cursor:pointer}
   .chip.open{background:rgba(148,163,184,.2);color:#cbd5e1} .chip.bezig{background:rgba(90,169,230,.18);color:var(--blue)} .chip.klaar{background:rgba(62,207,142,.18);color:var(--green)}
   .cat{font-size:10px;text-transform:uppercase;letter-spacing:.04em;color:var(--amber);flex:0 0 auto}
-  .add-row{display:flex;gap:8px;flex-wrap:wrap}
-  .add-row input{flex:1;min-width:150px}
+  /* nette invoerbalk: op de telefoon netjes gestapeld, op laptop op één regel */
+  .add-row{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center}
+  .add-row input,.add-row select{min-width:0;width:100%}
+  @media(max-width:520px){.add-row{grid-template-columns:1fr 1fr}.add-row input{grid-column:1/-1}}
   .count{font-size:12px;color:var(--muted);margin-left:6px}
   .empty{color:var(--muted);font-size:13px;font-style:italic}
 
   /* ONDERDELEN */
-  .toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
   .toolbar .n{font-size:12px;color:var(--muted)}
   .part{display:flex;gap:12px;align-items:center;cursor:pointer}
   .pthumb{width:48px;height:48px;border-radius:9px;flex:0 0 auto;display:grid;place-items:center;font-size:22px;
@@ -107,6 +109,22 @@
   .klist{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px;text-align:left}
   .klist li{display:flex;gap:8px;align-items:center;background:var(--panel2);border-radius:8px;padding:7px 9px;font-size:13px}
 
+  /* SYSTEMEN */
+  .sys-head{display:flex;gap:10px;align-items:center;cursor:pointer}
+  .sys-head h4{margin:0;font-size:15px;flex:1;min-width:0}
+  .sys-code{font-family:var(--mono);font-size:12px;color:var(--amber);background:var(--amber-dim);border:1px solid var(--amber-line);border-radius:6px;padding:3px 7px;font-weight:700;flex:0 0 auto}
+  .badge{font-size:10px;font-weight:700;padding:3px 8px;border-radius:999px;flex:0 0 auto;letter-spacing:.3px}
+  .badge.LEB{background:#1b2b3a;color:var(--blue)} .badge.DAY{background:#3a1c20;color:#e8b7bd} .badge.GEN{background:rgba(148,163,184,.2);color:#cbd5e1}
+  .badge.type{background:var(--panel2);border:1px solid var(--line);color:var(--muted)}
+  .reftab{width:100%;border-collapse:collapse;font-size:13px}
+  .reftab th{text-align:left;color:var(--muted);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.04em;padding:4px 6px;border-bottom:1px solid var(--line)}
+  .reftab td{padding:6px;border-bottom:1px solid var(--line);vertical-align:top}
+  .reftab td.oem{font-family:var(--mono);color:var(--blue)}
+  .linklist{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:5px}
+  .linklist li{display:flex;gap:8px;align-items:center;font-size:13px}
+  .draw{display:flex;gap:8px;flex-wrap:wrap}
+  .draw img{width:96px;height:96px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+
   /* FAB */
   .fab{position:fixed;right:18px;bottom:18px;width:56px;height:56px;border-radius:50%;background:var(--amber);
     color:#1a1205;border:0;font-size:24px;cursor:pointer;box-shadow:0 8px 24px #0009;display:grid;place-items:center;z-index:15}
@@ -122,6 +140,8 @@
   .qrbox{display:flex;flex-direction:column;align-items:center;gap:10px}
   .qrbox .qrimg{background:#fff;padding:12px;border-radius:10px}
   .muted{color:var(--muted);font-size:12.5px}
+  /* LOGIN */
+  .login-logo{width:44px;height:44px;border-radius:10px;background:var(--amber);display:grid;place-items:center;color:#1a1205;font-weight:800;font-size:22px;margin:0 auto 12px;box-shadow:0 0 0 5px var(--amber-dim)}
   @media print{ body>*{display:none!important} .ov.on{display:flex!important;position:static;background:#fff}
     .ov.on .modal{box-shadow:none;border:0} .qp-hide{display:none!important} .qrbox,.qrbox *{color:#000} }
 </style>
@@ -132,12 +152,13 @@
   <h1>Auto's &amp; Onderdelen</h1>
   <span id="conn" class="cdot" title="verbinding"></span>
   <button class="ibtn" id="refresh" title="Vernieuwen">⟳</button>
+  <button class="ibtn" id="logout" title="Uitloggen" style="display:none">⎋</button>
 </header>
 
 <div class="searchbar">
   <div class="search">
     <span>🔍</span>
-    <input id="q" placeholder="Zoek alles — serienummer, naam, OEM, krat…">
+    <input id="q" placeholder="Zoek alles — serienummer, naam, OEM, krat, systeem…">
     <span class="clr" id="qclr">✕</span>
   </div>
 </div>
@@ -146,11 +167,26 @@
   <button class="on" data-tab="autos">Auto's</button>
   <button data-tab="onderdelen">Onderdelen</button>
   <button data-tab="kratten">Kratten</button>
+  <button data-tab="systemen">Systemen</button>
 </nav>
 
 <main id="app"><div id="msg">Laden…</div></main>
 <div class="foot" id="foot"></div>
 <button class="fab" id="fab" title="Onderdeel toevoegen met foto">📷</button>
+
+<!-- LOGIN -->
+<div class="ov" id="ovLogin">
+  <div class="modal" style="max-width:360px">
+    <div class="login-logo">L</div>
+    <h3 style="text-align:center">Inloggen</h3>
+    <div class="muted" style="text-align:center;margin-bottom:14px">Auto's &amp; Onderdelen — Loods</div>
+    <div class="row"><input id="liEmail" type="email" placeholder="E-mail" autocomplete="username"></div>
+    <div class="row"><input id="liPw" type="password" placeholder="Wachtwoord" autocomplete="current-password"></div>
+    <div class="row"><button class="btn primary" id="liBtn" style="flex:1">Inloggen</button></div>
+    <div class="muted" id="liErr" style="color:var(--red);min-height:16px"></div>
+    <div class="muted" style="margin-top:6px">Nog geen account? Maak er één aan in Supabase → Authentication → Users.</div>
+  </div>
+</div>
 
 <!-- Onderdeel toevoegen -->
 <div class="ov" id="ovOnd">
@@ -185,6 +221,25 @@
   </div>
 </div>
 
+<!-- Systeem toevoegen -->
+<div class="ov" id="ovSys">
+  <div class="modal">
+    <h3>Systeem toevoegen</h3>
+    <div class="row">
+      <select id="sModel"></select>
+      <select id="sSys"></select>
+    </div>
+    <div class="row"><input id="sNaam" placeholder="Naam (bv. Remsysteem)"></div>
+    <div class="row"><select id="sType"></select></div>
+    <div class="row"><textarea id="sBesch" rows="3" placeholder="Beschrijving (optioneel)"></textarea></div>
+    <div class="row" style="margin-top:4px">
+      <button class="btn" id="sCancel">Annuleren</button>
+      <button class="btn primary" id="sSave">Opslaan</button>
+    </div>
+    <div class="muted" id="sErr" style="color:var(--red)"></div>
+  </div>
+</div>
+
 <!-- QR -->
 <div class="ov" id="ovQr">
   <div class="modal">
@@ -205,6 +260,12 @@
 <script>
 const SUPABASE_URL = 'https://pwgteejeujmpabpkklsq.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB3Z3RlZWpldWptcGFicGtrbHNxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY5NjgzODEsImV4cCI6MjEwMjU0NDM4MX0.HR64_-StegMei1IyywcAqji6dMwRbvQmSz3bZQ5-yJk';
+
+// Zet op true zodra je je login-gebruiker hebt aangemaakt in Supabase.
+// true  = app vraagt eerst om inloggen (gebruik dit samen met schema_fase3_beveiliging.sql)
+// false = open toegang (iedereen met de link), zoals Fase 1/2
+const REQUIRE_LOGIN = true;
+
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const app  = document.getElementById('app');
@@ -218,6 +279,8 @@ const SYSTEMEN = [['REM','Remsysteem'],['ONT','Ontsteking'],['MOT','Motor'],['BR
   ['STU','Stuur/ophanging'],['VER','Verlichting'],['UIT','Uitlaat'],['AIR','Airco/verwarming'],
   ['INT','Interieur'],['CAR','Carrosserie'],['OVR','Overig']];
 const SYS_LABEL = Object.fromEntries(SYSTEMEN);
+const SYS_TYPES = ['mechanisch','elektrisch'];
+const MODEL_LABEL = Object.fromEntries(MODELLEN);
 const CONDITIES = ['nieuw','gebruikt','gereviseerd','defect'];
 const OND_STATUS = ['voorraad','gemonteerd','nodig'];
 const STATUSES = ['rijdt','project','donor'];
@@ -225,14 +288,51 @@ const CATS = {todo:'to-do', uitzoeken:'uitzoeken', onderdeel:'onderdeel'};
 const NEXT = {open:'bezig', bezig:'klaar', klaar:'open'};
 const esc = s => String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
-let autos=[], taken=[], kratten=[], onderdelen=[];
-let tab='autos', search='', expOnd=null, expKrat=null;
+let autos=[], taken=[], kratten=[], onderdelen=[], systemen=[], sysOnd=[];
+let tab='autos', search='', expOnd=null, expKrat=null, expSys=null;
+let currentUser=null;
 
 // deep-link ?krat=K001
 const params = new URLSearchParams(location.search);
 const kratParam = params.get('krat');
 if(kratParam){ tab='kratten'; }
 
+/* ---------- AUTH ---------- */
+const ovLogin = document.getElementById('ovLogin');
+async function initAuth(){
+  const { data:{ session } } = await db.auth.getSession();
+  db.auth.onAuthStateChange((_e, s)=>applyAuth(s));
+  applyAuth(session);
+}
+function applyAuth(session){
+  currentUser = session?.user || null;
+  document.getElementById('logout').style.display = currentUser ? 'block' : 'none';
+  if(currentUser){
+    ovLogin.classList.remove('on');
+    load();
+  } else if(REQUIRE_LOGIN){
+    ovLogin.classList.add('on');
+    app.innerHTML='<div id="msg">Log in om je gegevens te zien.</div>';
+    conn.className='cdot'; foot.textContent='';
+  } else {
+    ovLogin.classList.remove('on');
+    load();
+  }
+}
+document.getElementById('liBtn').onclick=async()=>{
+  const email=document.getElementById('liEmail').value.trim();
+  const pw=document.getElementById('liPw').value;
+  const err=document.getElementById('liErr');
+  if(!email||!pw){err.textContent='Vul e-mail en wachtwoord in.';return;}
+  err.textContent='Inloggen…';
+  const {error}=await db.auth.signInWithPassword({email,password:pw});
+  if(error){err.textContent='Mislukt: '+error.message;return;}
+  err.textContent='';
+};
+document.getElementById('liPw').onkeydown=e=>{if(e.key==='Enter')document.getElementById('liBtn').click();};
+document.getElementById('logout').onclick=async()=>{ await db.auth.signOut(); };
+
+/* ---------- DATA LADEN ---------- */
 async function load(){
   try{
     const [a,t,k,o] = await Promise.all([
@@ -243,13 +343,23 @@ async function load(){
     ]);
     for(const r of [a,t,k,o]) if(r.error) throw r.error;
     autos=a.data; taken=t.data; kratten=k.data; onderdelen=o.data;
+    // Systemen apart laden — app blijft werken als de Fase 3-SQL nog niet gedraaid is.
+    try{
+      const [s,so]=await Promise.all([
+        db.from('systemen').select('*').order('systeem_code'),
+        db.from('systeem_onderdelen').select('*').order('created_at')
+      ]);
+      systemen = s.error? [] : s.data;
+      sysOnd   = so.error? [] : so.data;
+    }catch(_){ systemen=[]; sysOnd=[]; }
     conn.className='cdot ok';
     if(kratParam){ const kk=kratten.find(x=>x.label===kratParam); if(kk) expKrat=kk.id; }
     render();
-    foot.textContent='Gesynchroniseerd · '+new Date().toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});
+    foot.textContent='Gesynchroniseerd · '+new Date().toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'})
+      + (currentUser?(' · '+currentUser.email):'');
   }catch(e){
     conn.className='cdot err';
-    app.innerHTML='<div id="msg">Kan niet verbinden met de database.<br><small>'+esc(e.message||e)+'</small><br><br>Draai je de schema-SQL (Fase 2 + fotos) al in Supabase? Klik daarna op ⟳.</div>';
+    app.innerHTML='<div id="msg">Kan de gegevens niet laden.<br><small>'+esc(e.message||e)+'</small><br><br>Als je net beveiliging hebt aangezet: log in. Anders check je de schema-SQL in Supabase en klik op ⟳.</div>';
     console.error(e);
   }
 }
@@ -258,12 +368,14 @@ function kratLabel(id){ const k=kratten.find(x=>x.id===id); return k?k.label:nul
 function ondInKrat(id){ return onderdelen.filter(o=>o.krat_id===id); }
 function nextVolg(m,s){ const r=onderdelen.filter(o=>o.model_code===m&&o.systeem_code===s); return r.length?Math.max(...r.map(o=>o.volgnummer))+1:1; }
 function nextKrat(){ const n=kratten.map(k=>parseInt(String(k.label||'').replace(/\D/g,''))||0); return 'K'+String((n.length?Math.max(...n):0)+1).padStart(3,'0'); }
+function sysOndFor(id){ return sysOnd.filter(x=>x.systeem_id===id); }
 
 function render(){
   if(search.trim()) return renderSearch();
   if(tab==='autos') return renderAutos();
   if(tab==='onderdelen') return renderOnderdelen();
   if(tab==='kratten') return renderKratten();
+  if(tab==='systemen') return renderSystemen();
 }
 
 /* ---------- AUTO'S ---------- */
@@ -367,7 +479,7 @@ function wireOnd(){
   app.querySelectorAll('[data-addfoto]').forEach(inp=>inp.onchange=async()=>{
     const f=inp.files[0]; if(!f) return;
     const o=onderdelen.find(x=>x.id===inp.dataset.addfoto);
-    const url=await uploadFoto(f,o.serienummer); if(!url){alert('Upload mislukt. Is de fotos-bucket aangemaakt (Fase 2b SQL)?');return;}
+    const url=await uploadImg(f,`onderdelen/${o.serienummer||'los'}`); if(!url){alert('Upload mislukt. Is de fotos-bucket aangemaakt (Fase 2b SQL)?');return;}
     const arr=(o.foto_urls||[]).concat(url);
     await db.from('onderdelen').update({foto_urls:arr}).eq('id',o.id); load();
   });
@@ -378,10 +490,10 @@ function wireOnd(){
   });
 }
 
-async function uploadFoto(file,serienummer){
+async function uploadImg(file,prefix){
   try{
     const ext=(file.name.split('.').pop()||'jpg').toLowerCase();
-    const path=`onderdelen/${serienummer||'los'}/${Date.now()}.${ext}`;
+    const path=`${prefix}/${Date.now()}.${ext}`;
     const up=await db.storage.from('fotos').upload(path,file,{upsert:false,contentType:file.type||'image/jpeg'});
     if(up.error) throw up.error;
     return db.storage.from('fotos').getPublicUrl(path).data.publicUrl;
@@ -422,7 +534,7 @@ document.getElementById('oSave').onclick=async()=>{
     status:document.getElementById('oStatus').value,
     krat_id:document.getElementById('oKrat').value||null, foto_urls:[]};
   err.textContent='Opslaan…';
-  if(pendingFoto){const u=await uploadFoto(pendingFoto,sn); if(u) rec.foto_urls=[u];}
+  if(pendingFoto){const u=await uploadImg(pendingFoto,`onderdelen/${sn}`); if(u) rec.foto_urls=[u];}
   const ins=await db.from('onderdelen').insert(rec);
   if(ins.error){err.textContent='Fout: '+ins.error.message;return;}
   ovOnd.classList.remove('on'); tab='onderdelen'; setTab(); load();
@@ -499,6 +611,155 @@ document.getElementById('qrClose').onclick=()=>ovQr.classList.remove('on');
 document.getElementById('qrPrint').onclick=()=>window.print();
 ovQr.onclick=e=>{if(e.target===ovQr)ovQr.classList.remove('on');};
 
+/* ---------- SYSTEMEN ---------- */
+function sysCard(sy){
+  const refs=sysOndFor(sy.id);
+  let html=`<div class="sys-head" data-sexp="${sy.id}">
+    <span class="sys-code">${esc(sy.systeem_code)}</span>
+    <h4>${esc(sy.naam)}</h4>
+    <span class="badge ${sy.model_code}">${esc(MODEL_LABEL[sy.model_code]||sy.model_code)}</span>
+    ${sy.type?`<span class="badge type">${esc(sy.type)}</span>`:''}
+  </div>`;
+  if(expSys===sy.id){
+    const draws=(sy.tekening_urls||[]).map((u,i)=>`<div style="position:relative"><a href="${esc(u)}" target="_blank"><img src="${esc(u)}" alt=""></a><button class="ibtn" data-deldraw="${sy.id}|${i}" title="Weg" style="position:absolute;top:0;right:0;background:#000a;border-radius:0 8px 0 8px">✕</button></div>`).join('');
+    const links=(sy.bron_urls||[]).map((u,i)=>`<li><span>🔗</span><a href="${esc(u)}" target="_blank">${esc(u)}</a><button class="ibtn" data-dellink="${sy.id}|${i}" title="Weg">✕</button></li>`).join('')||'<li class="muted">Nog geen bronnen.</li>';
+    const rows=refs.length?refs.map(r=>`<tr>
+        <td>${esc(r.naam)}</td>
+        <td class="oem">${esc(r.oem_nummer||'—')}</td>
+        <td>${r.aantal!=null?esc(r.aantal):''}</td>
+        <td>${esc(r.notities||'')}${r.bron_url?` <a href="${esc(r.bron_url)}" target="_blank">🔗</a>`:''}</td>
+        <td><button class="ibtn" data-delref="${r.id}" title="Verwijderen">✕</button></td>
+      </tr>`).join(''):'<tr><td colspan="5" class="muted">Nog geen referentie-onderdelen. Voeg toe wat er officieel in hoort (met OEM-nummer).</td></tr>';
+    html+=`<div class="expand">
+      <div><div class="sec-label">Beschrijving</div><textarea data-sbesch="${sy.id}" rows="3">${esc(sy.beschrijving||'')}</textarea></div>
+      <div><div class="sec-label">Notities / bevindingen</div><textarea data-snotes="${sy.id}" rows="2">${esc(sy.notities||'')}</textarea></div>
+
+      <div><div class="sec-label">Onderdelen die er (officieel) in horen</div>
+        <table class="reftab"><thead><tr><th>Onderdeel</th><th>OEM-nr</th><th>Aant.</th><th>Notitie</th><th></th></tr></thead>
+        <tbody>${rows}</tbody></table>
+        <div class="add-row" style="margin-top:8px">
+          <input data-refnaam="${sy.id}" placeholder="Onderdeelnaam (bv. distributieriem)">
+          <input data-refoem="${sy.id}" placeholder="OEM-nr">
+          <button class="btn primary sm" data-refadd="${sy.id}">＋</button>
+        </div>
+      </div>
+
+      <div><div class="sec-label">Tekeningen / diagrammen</div>
+        <div class="draw">${draws||'<span class="muted">Nog geen tekeningen.</span>'}</div>
+        <div class="frow" style="margin-top:8px">
+          <input type="file" accept="image/*" data-drawfile="${sy.id}" style="display:none">
+          <button class="btn sm" data-drawbtn="${sy.id}">🖼️ Tekening uploaden</button>
+        </div>
+      </div>
+
+      <div><div class="sec-label">Bronnen (links naar diagrammen / manuals / catalogi)</div>
+        <ul class="linklist">${links}</ul>
+        <div class="frow" style="margin-top:6px"><button class="btn sm" data-linkadd="${sy.id}">＋ Link toevoegen</button></div>
+      </div>
+
+      <div class="frow" style="justify-content:flex-end">
+        <button class="btn danger sm" data-sdel="${sy.id}">Systeem verwijderen</button>
+      </div>
+    </div>`;
+  }
+  return `<section class="card">${html}</section>`;
+}
+
+function renderSystemen(){
+  if(!systemen.length){
+    app.innerHTML=`<div class="toolbar"><button class="btn primary" id="addSys">＋ Systeem toevoegen</button></div>
+      <div class="card empty">Nog geen systemen. Draai <b>schema_fase3.sql</b> in Supabase voor de startset (rem, motor, ontsteking, …) of voeg er hier zelf een toe.</div>`;
+    document.getElementById('addSys').onclick=openSys;
+    return;
+  }
+  app.innerHTML=`
+    <div class="toolbar">
+      <button class="btn primary" id="addSys">＋ Systeem toevoegen</button>
+      <span class="n">${systemen.length} systemen</span>
+    </div>
+    <div class="muted" style="margin-bottom:4px">Tik een systeem aan voor beschrijving, de onderdelen die erin horen (met OEM-nummer) en tekeningen/bronnen.</div>
+    ${systemen.map(sysCard).join('')}`;
+  document.getElementById('addSys').onclick=openSys;
+  wireSys();
+}
+
+function wireSys(){
+  app.querySelectorAll('[data-sexp]').forEach(h=>h.onclick=e=>{
+    if(e.target.closest('button,select,input,textarea,a')) return;
+    expSys = expSys===h.dataset.sexp?null:h.dataset.sexp; render();
+  });
+  app.querySelectorAll('[data-sbesch]').forEach(t=>t.onchange=async()=>{await db.from('systemen').update({beschrijving:t.value||null}).eq('id',t.dataset.sbesch);});
+  app.querySelectorAll('[data-snotes]').forEach(t=>t.onchange=async()=>{await db.from('systemen').update({notities:t.value||null}).eq('id',t.dataset.snotes);});
+  app.querySelectorAll('[data-sdel]').forEach(b=>b.onclick=async()=>{
+    if(!confirm('Dit systeem en zijn referentie-onderdelen verwijderen?'))return;
+    await db.from('systemen').delete().eq('id',b.dataset.sdel); expSys=null; load();
+  });
+  // referentie-onderdeel toevoegen
+  app.querySelectorAll('[data-refadd]').forEach(b=>{
+    const id=b.dataset.refadd;
+    const add=async()=>{
+      const naam=(app.querySelector(`[data-refnaam="${id}"]`).value||'').trim();
+      const oem =(app.querySelector(`[data-refoem="${id}"]`).value||'').trim();
+      if(!naam)return;
+      await db.from('systeem_onderdelen').insert({systeem_id:id,naam,oem_nummer:oem||null});
+      load();
+    };
+    b.onclick=add;
+    app.querySelector(`[data-refoem="${id}"]`).onkeydown=e=>{if(e.key==='Enter')add();};
+  });
+  app.querySelectorAll('[data-delref]').forEach(b=>b.onclick=async()=>{await db.from('systeem_onderdelen').delete().eq('id',b.dataset.delref);load();});
+  // tekeningen
+  app.querySelectorAll('[data-drawbtn]').forEach(b=>b.onclick=()=>app.querySelector(`[data-drawfile="${b.dataset.drawbtn}"]`).click());
+  app.querySelectorAll('[data-drawfile]').forEach(inp=>inp.onchange=async()=>{
+    const f=inp.files[0]; if(!f)return;
+    const sy=systemen.find(x=>x.id===inp.dataset.drawfile);
+    const url=await uploadImg(f,`systemen/${sy.systeem_code}-${sy.id.slice(0,8)}`);
+    if(!url){alert('Upload mislukt. Is de fotos-bucket aangemaakt (Fase 2b SQL)?');return;}
+    const arr=(sy.tekening_urls||[]).concat(url);
+    await db.from('systemen').update({tekening_urls:arr}).eq('id',sy.id); load();
+  });
+  app.querySelectorAll('[data-deldraw]').forEach(b=>b.onclick=async()=>{
+    const [id,i]=b.dataset.deldraw.split('|'); const sy=systemen.find(x=>x.id===id);
+    const arr=(sy.tekening_urls||[]).slice(); arr.splice(parseInt(i),1);
+    await db.from('systemen').update({tekening_urls:arr}).eq('id',id); load();
+  });
+  // bron-links
+  app.querySelectorAll('[data-linkadd]').forEach(b=>b.onclick=async()=>{
+    const sy=systemen.find(x=>x.id===b.dataset.linkadd);
+    const u=prompt('Link naar diagram / manual / catalogus:'); if(!u)return;
+    const arr=(sy.bron_urls||[]).concat(u.trim());
+    await db.from('systemen').update({bron_urls:arr}).eq('id',sy.id); load();
+  });
+  app.querySelectorAll('[data-dellink]').forEach(b=>b.onclick=async()=>{
+    const [id,i]=b.dataset.dellink.split('|'); const sy=systemen.find(x=>x.id===id);
+    const arr=(sy.bron_urls||[]).slice(); arr.splice(parseInt(i),1);
+    await db.from('systemen').update({bron_urls:arr}).eq('id',id); load();
+  });
+}
+
+/* Systeem-toevoegen modal */
+const ovSys=document.getElementById('ovSys');
+function openSys(){
+  fillSel('sModel',MODELLEN,'GEN'); fillSel('sSys',SYSTEMEN,'MOT');
+  fillSel('sType',[['','type…'],...SYS_TYPES.map(t=>[t,t])],'mechanisch');
+  document.getElementById('sNaam').value=''; document.getElementById('sBesch').value='';
+  document.getElementById('sErr').textContent='';
+  document.getElementById('sSys').onchange=()=>{const c=document.getElementById('sSys').value;const nm=document.getElementById('sNaam');if(!nm.value)nm.value=SYS_LABEL[c]||'';};
+  ovSys.classList.add('on');
+}
+document.getElementById('sCancel').onclick=()=>ovSys.classList.remove('on');
+ovSys.onclick=e=>{if(e.target===ovSys)ovSys.classList.remove('on');};
+document.getElementById('sSave').onclick=async()=>{
+  const naam=document.getElementById('sNaam').value.trim()||SYS_LABEL[document.getElementById('sSys').value];
+  const err=document.getElementById('sErr');
+  const rec={model_code:document.getElementById('sModel').value,systeem_code:document.getElementById('sSys').value,
+    naam,type:document.getElementById('sType').value||null,beschrijving:document.getElementById('sBesch').value.trim()||null};
+  err.textContent='Opslaan…';
+  const ins=await db.from('systemen').insert(rec);
+  if(ins.error){err.textContent='Fout: '+ins.error.message;return;}
+  ovSys.classList.remove('on'); tab='systemen'; setTab(); load();
+};
+
 /* ---------- ZOEKEN (over alles) ---------- */
 function renderSearch(){
   const s=search.trim().toLowerCase();
@@ -506,13 +767,16 @@ function renderSearch(){
   const mk=kratten.filter(k=>[k.label,k.locatie].some(v=>String(v||'').toLowerCase().includes(s)));
   const ma=autos.filter(a=>[a.naam,a.model,a.bouwjaar,a.uitvoering,a.motor,a.kenteken].some(v=>String(v||'').toLowerCase().includes(s)));
   const mt=taken.filter(t=>String(t.omschrijving||'').toLowerCase().includes(s));
+  const refHitSys=new Set(sysOnd.filter(r=>[r.naam,r.oem_nummer].some(v=>String(v||'').toLowerCase().includes(s))).map(r=>r.systeem_id));
+  const msy=systemen.filter(sy=>refHitSys.has(sy.id)||[sy.naam,sy.beschrijving,sy.notities,SYS_LABEL[sy.systeem_code]].some(v=>String(v||'').toLowerCase().includes(s)));
   let h='';
   if(mo.length){h+=`<div class="sec-label">Onderdelen (${mo.length})</div>${mo.map(partCard).join('')}`;}
+  if(msy.length){h+=`<div class="sec-label" style="margin-top:8px">Systemen (${msy.length})</div>${msy.map(sysCard).join('')}`;}
   if(mk.length){h+=`<div class="sec-label" style="margin-top:8px">Kratten (${mk.length})</div><div class="kgrid">${mk.map(kratCard).join('')}</div>`;}
   if(ma.length){h+=`<div class="sec-label" style="margin-top:8px">Auto's (${ma.length})</div>${ma.map(a=>`<div class="card"><b>${esc(a.naam)}</b> <span class="pill ${a.status}">${esc(a.status)}</span></div>`).join('')}`;}
   if(mt.length){h+=`<div class="sec-label" style="margin-top:8px">Taken (${mt.length})</div>${mt.map(t=>{const car=autos.find(a=>a.id===t.auto_id);return `<div class="card"><span class="cat">${CATS[t.categorie]||''}</span> ${esc(t.omschrijving)} <span class="muted">— ${esc(car?car.naam:'')}</span></div>`;}).join('')}`;}
   app.innerHTML=h||'<div id="msg">Niets gevonden voor "'+esc(search)+'".</div>';
-  wireOnd(); wireKrat();
+  wireOnd(); wireKrat(); wireSys();
 }
 
 /* ---------- NAV / SEARCH ---------- */
@@ -520,14 +784,14 @@ function setTab(){
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
   render();
 }
-document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab; expOnd=null; if(tab!=='kratten')expKrat=null; setTab();});
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab; expOnd=null; if(tab!=='kratten')expKrat=null; if(tab!=='systemen')expSys=null; setTab();});
 qEl.oninput=()=>{search=qEl.value; document.getElementById('qclr').style.display=search?'block':'none'; render();};
 document.getElementById('qclr').onclick=()=>{search='';qEl.value='';document.getElementById('qclr').style.display='none';render();};
 document.getElementById('fab').onclick=openOnd;
 document.getElementById('refresh').onclick=load;
 
 setTab();
-load();
+initAuth();
 </script>
 </body>
 </html>
